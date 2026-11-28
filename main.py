@@ -4,18 +4,18 @@ from RadarConfig import RadarConfig
 from Antenna import SectorScan
 from Display import runDisplay
 
-import matplotlib.pyplot as plt
 import numpy as np
 
 
 if __name__ == '__main__':
-    cfg = RadarConfig(prf=1000)
+    cfg = RadarConfig(power=6500)
 
-    ownship = ownShip(positionxyz=np.array([0,0,3000]), velocityxyz=np.array([0,250,0]))
+    ownship = ownShip(positionxyz=np.array([0,0,1000]), velocityxyz=np.array([0,200,0]))
 
     targets = [
-        createTarget('drone',  10, 0, 3000, 180, 180, 2),
-        createTarget('Bomber', 60, 0, 3000, 180, 180, 20),   # inside the clutter hump
+        createTarget('drone',  10, 0, 1000, 180, 0, 5),
+        createTarget('Fighter',  50, 15, 1200, 250, 195, 15),
+        createTarget('Bomber', 60, -20, 900, 130, 160, 100),   # inside the clutter hump
     ]
 
     scan = SectorScan(cfg)

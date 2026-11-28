@@ -1,7 +1,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation
-from matplotlib .widgets import CheckButtons
+from matplotlib .widgets import CheckButtons, RadioButtons
 from Antenna import SectorScan
 from RadarConfig import RadarConfig
 from Simulator import simulateDwell
@@ -12,8 +12,9 @@ def runDisplay(cfg: RadarConfig, scan: SectorScan, ownship, targets, rng):
     numberOfRangeBins = int(cfg.sampleRate * cfg.pri)
 
     rangeKm = np.arange(numberOfRangeBins) * cfg.rangeBinSize / 1000
-    maxRange = rangeKm[-1]
     fullRange = rangeKm[-1] + cfg.rangeBinSize/1000
+
+    print(fullRange)
 
     azPositions = np.asarray(scan.azPositions)
 
@@ -30,15 +31,10 @@ def runDisplay(cfg: RadarConfig, scan: SectorScan, ownship, targets, rng):
     Bscope.set_theta_direction(-1)
     Bscope.set_thetamin(-cfg.azDegreeLimit)
     Bscope.set_thetamax(cfg.azDegreeLimit)
-    Bscope.set_ylim(0, maxRange)
 
-    #format grids on the Bs cope
-    rings = np.round(np.linspace(fullRange/5, fullRange, 5), 0)
-    Bscope.set_rgrids(rings, labels=[f'{int(r)} km' for r in rings])
-    Bscope.grid(color='white', alpha=0.2, linewidth=0.5)   # thin and see-through
+    Bscope.grid(color='white', alpha=0.2, linewidth=0.5) # thin and see-through
 
-    Bscope.set_thetagrids(range(-60, 61, 30))        # spokes only every 30°: −60, −30, 0, 30, 60
-
+    Bscope.set_thetagrids(range(-60, 61, 30)) # spokes only every 30°: −60, −30, 0, 30, 60
 
     azStep = azPositions[1] - azPositions[0]
     azBorders = np.append(azPositions - azStep/2, azPositions[-1] + azStep/2) #sweep of radar azimuth
@@ -53,8 +49,7 @@ def runDisplay(cfg: RadarConfig, scan: SectorScan, ownship, targets, rng):
     #A scope
     #
     Ascope = fig.add_subplot(1,2,2)
-    (line, ) = Ascope.plot(rangeKm, np.zeros(numberOfRangeBins)) #plot returns a list, so unpack it
-    Ascope.set_xlim(0, maxRange)
+    (line, ) = Ascope.plot(rangeKm, np.zeros(numberOfRangeBins), color="#3aa357") #plot returns a list, so unpack it
     Ascope.set_ylim(-40, 40)
 
     Ascope.set_xlabel('Range (km)')
@@ -63,7 +58,7 @@ def runDisplay(cfg: RadarConfig, scan: SectorScan, ownship, targets, rng):
 
     settings = {"Clutter": True, "Matched Filter": True, "MTI": True}
 
-    # a small box in the bottom-left corner of the window: [left, bottom, width, height] as fractions
+    # check boxes at this location
     checkAx = fig.add_axes([0.01, 0.02, 0.12, 0.15])
     checks = CheckButtons(checkAx, list(settings.keys()), list(settings.values()))
 
@@ -72,6 +67,24 @@ def runDisplay(cfg: RadarConfig, scan: SectorScan, ownship, targets, rng):
 
     checks.on_clicked(onClick)
 
+    rangeChoices = [r for r in [10, 25, 50, 100, 150] if r<=fullRange]
+
+    radioAx = fig.add_axes((0.01, 0.2, 0.08, 0.15))
+    radio = RadioButtons(radioAx, [f'{r} km' for r in rangeChoices], active = len(rangeChoices)-1)
+
+    def setScale(displayRange):
+        Bscope.set_ylim(0, displayRange)
+        Ascope.set_xlim(0, displayRange)
+
+        rings = np.round(np.linspace(displayRange/5, displayRange, 5), 0)
+        Bscope.set_rgrids(rings, labels=[f'{int(r)} km' for r in rings])
+
+    def onRange(label):
+        setScale(float(label.split()[0]))
+        fig.canvas.draw_idle()
+
+    radio.on_clicked(onRange)
+    setScale(rangeChoices[-1])
 
     state = {'dwell': 0}
 
@@ -94,9 +107,8 @@ def runDisplay(cfg: RadarConfig, scan: SectorScan, ownship, targets, rng):
 
         return mesh, line
 
-    animation = FuncAnimation(fig, update, interval=500, cache_frame_data=False)
+    animation = FuncAnimation(fig, update, interval=scan.dwellTime*1000, cache_frame_data=False)
 
-    plt.tight_layout()
     plt.show()
 
     return animation

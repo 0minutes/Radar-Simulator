@@ -3,7 +3,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-C = 299_792_458.0
+C = 300_000_000.0
 K_B = 1.380649e-23
 
 @dataclass
@@ -24,8 +24,8 @@ class RadarConfig:
 
     systemLossDb: float = 6.0
 
-    azDegreeLimit: float = 20
-    barElevations: tuple = (-1.5, 1.5)
+    azDegreeLimit: float = 30
+    barElevations: tuple = (-1.5, 0, 1.5)
 
     @property
     def systemLoss(self): return 10 ** (self.systemLossDb / 10)

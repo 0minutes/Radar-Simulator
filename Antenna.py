@@ -41,10 +41,6 @@ class SectorScan:
 
         barIndex = dwellIndex // numberOfAzimuthScans #which bar 11 // 10
 
-        #on odd bars sweep back other way
-        if barIndex % 2 == 1:
-            azIndex = numberOfAzimuthScans - 1 - azIndex
-
         return self.azPositions[azIndex], self.barElevations[barIndex]
 
     @property
