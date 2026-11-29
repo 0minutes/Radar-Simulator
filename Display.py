@@ -6,7 +6,7 @@ from Antenna import SectorScan
 from RadarConfig import RadarConfig
 from Simulator import simulateDwell
 
-def runDisplay(cfg: RadarConfig, scan: SectorScan, ownship, targets, rng):
+def runDisplay(colour, cfg: RadarConfig, scan: SectorScan, ownship, targets, chaffSources, rng):
     randomGenerator = np.random.default_rng(rng)
 
     numberOfRangeBins = int(cfg.sampleRate * cfg.pri)
@@ -42,7 +42,7 @@ def runDisplay(cfg: RadarConfig, scan: SectorScan, ownship, targets, rng):
 
     Az, Rg = np.meshgrid(azBorders, rangeBorders)
 
-    mesh = Bscope.pcolormesh(Az, Rg, picture, vmin=0, vmax=30, shading='flat', cmap='Greens_r')
+    mesh = Bscope.pcolormesh(Az, Rg, picture, vmin=0, vmax=30, shading='flat', cmap=colour) #inferno or greens_r
 
     fig.colorbar(mesh, ax=Bscope, label='dB above noise')
 
@@ -84,12 +84,12 @@ def runDisplay(cfg: RadarConfig, scan: SectorScan, ownship, targets, rng):
         fig.canvas.draw_idle()
 
     radio.on_clicked(onRange)
-    setScale(rangeChoices[-1])
+    setScale(rangeChoices[0])
 
     state = {'dwell': 0}
 
     def update(frame):
-        beamAz, beamEl, stream = simulateDwell(cfg, scan, ownship, targets, state['dwell'], randomGenerator, settings)
+        beamAz, beamEl, stream = simulateDwell(cfg, scan, ownship, targets, chaffSources, state['dwell'], randomGenerator, settings)
 
         streamDb = 10 * np.log10(stream / np.median(stream)) # decimbels above noise floor
 

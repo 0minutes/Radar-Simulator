@@ -1,3 +1,4 @@
+
 from RadarConfig import RadarConfig, C
 from Positions import relativePosition
 from Antenna import beamGain
@@ -44,28 +45,30 @@ def addEcho(buffer, cfg: RadarConfig, slantRangePerPulse, echoPower):
 
     return buffer
 
+def addClutter(buffer, cfg:RadarConfig, ownPosition, ownVelocity, beamAz, beamEl, randomGenerator, terrainRCS):
+    numberOfPulses,numberOfRangeBins = buffer.shape
 
-def addClutter(buffer, cfg: RadarConfig, ownAltitude, beamElevation, randomGenerator, terrainRCS):
-    numberOfPulses, numberOfRangeBins = buffer.shape
+    pulseIdx = np.arange(numberOfPulses)
+
     azBeamWidthRad = np.radians(cfg.azBeamwidthDeg)
 
     for binIdx in range(numberOfRangeBins):
-        slantRange = binIdx * cfg.rangeBinSize # Straight line distance from bin
+        slantRange = binIdx * cfg.rangeBinSize
 
-        if slantRange <= ownAltitude: # ground cant be closer than altitude
-            continue
+        if slantRange <= ownPosition[2]: continue
 
-        groundElevation = -np.arcsin(ownAltitude / slantRange) # horizontal angle from jet to ground
-        gain = beamGain(cfg, 0, groundElevation-beamElevation)
+        groundEl = -np.arcsin(ownPosition[2]/slantRange)
 
-        patchArea  = slantRange * azBeamWidthRad * cfg.rangeBinSize
-        clutterRCS = terrainRCS * patchArea
+        gain = beamGain(cfg, 0, groundEl - beamEl)
+
+        patchArea = slantRange * azBeamWidthRad * cfg.rangeBinSize
+        clutterRCS = patchArea * terrainRCS
+
         clutterPower = receivedPower(cfg, gain, clutterRCS, slantRange)
 
-        randomPhase = randomGenerator.uniform(0, 2*np.pi)
+        randomPhase = randomGenerator.uniform(0, 2*np.pi, numberOfRangeBins)
+        randomGroundPowerFluctuations = randomGenerator.exponential(clutterPower) + randomGenerator.uniform(0, clutterPower)
 
-        clutterVoltage = np.sqrt(clutterPower) * np.exp(1j * randomPhase)
-
-        buffer[:, binIdx] += clutterVoltage
+        buffer[:, binIdx] += np.sqrt(clutterPower + randomGroundPowerFluctuations) * np.exp(1j * (randomPhase[binIdx]))
 
     return buffer
