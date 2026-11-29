@@ -3,8 +3,7 @@ from RadarConfig import RadarConfig
 
 import numpy as np
 
-
-def beamGain(cfg: RadarConfig, offsetAz, offsetEl):
+def beamGain(cfg, offsetAz, offsetEl):
     azBeamWidth = np.radians(cfg.azBeamwidthDeg)
     elBeamWidth = np.radians(cfg.elBeamwidthDeg)
 

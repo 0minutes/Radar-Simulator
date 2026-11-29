@@ -9,11 +9,12 @@ K_B = 1.380649e-23
 @dataclass
 class RadarConfig:
     wavelength: float = 0.03 # X-band
-    power: float = 40_000 # W peak
+    power: float = 6500 # W peak
     pulseWidth: float = 10e-6 # s
     prf: float = 1000 # Hz
-    pulsesPerDwell: int = 32
+    pulsesPerDwell: int = 16
     sampleRate: float = 1e6 # Hz
+
     temperature: float = 290
     noiseFigureDb: float = 3.0
 

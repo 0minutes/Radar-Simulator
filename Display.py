@@ -47,7 +47,7 @@ def runDisplay(cfg: RadarConfig, scan: SectorScan, ownship, targets, rng):
     fig.colorbar(mesh, ax=Bscope, label='dB above noise')
 
     #A scope
-    #
+
     Ascope = fig.add_subplot(1,2,2)
     (line, ) = Ascope.plot(rangeKm, np.zeros(numberOfRangeBins), color="#3aa357") #plot returns a list, so unpack it
     Ascope.set_ylim(-40, 40)

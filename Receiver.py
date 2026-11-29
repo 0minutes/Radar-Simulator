@@ -4,7 +4,7 @@ from Antenna import beamGain
 
 import numpy as np
 
-def noiseBuffer(cfg: RadarConfig, numberOfRangeBins, randomGenerator):
+def addReceiverNoise(cfg: RadarConfig, numberOfRangeBins, randomGenerator):
     shape = (cfg.pulsesPerDwell, numberOfRangeBins)
 
     # I + iQ ** 2 * 2averages to noisePower.
@@ -45,21 +45,21 @@ def addEcho(buffer, cfg: RadarConfig, slantRangePerPulse, echoPower):
     return buffer
 
 
-def addClutter(buffer, cfg: RadarConfig, ownAltitude, beamElevation, randomGenerator, sigma):
+def addClutter(buffer, cfg: RadarConfig, ownAltitude, beamElevation, randomGenerator, terrainRCS):
     numberOfPulses, numberOfRangeBins = buffer.shape
     azBeamWidthRad = np.radians(cfg.azBeamwidthDeg)
 
-    for binIdx in range(1, numberOfRangeBins):
-        slantRange = binIdx * cfg.rangeBinSize
+    for binIdx in range(numberOfRangeBins):
+        slantRange = binIdx * cfg.rangeBinSize # Straight line distance from bin
 
-        if slantRange <= ownAltitude:
+        if slantRange <= ownAltitude: # ground cant be closer than altitude
             continue
 
-        groundElevation = -np.arcsin(ownAltitude / slantRange)
+        groundElevation = -np.arcsin(ownAltitude / slantRange) # horizontal angle from jet to ground
         gain = beamGain(cfg, 0, groundElevation-beamElevation)
 
         patchArea  = slantRange * azBeamWidthRad * cfg.rangeBinSize
-        clutterRCS = sigma * patchArea
+        clutterRCS = terrainRCS * patchArea
         clutterPower = receivedPower(cfg, gain, clutterRCS, slantRange)
 
         randomPhase = randomGenerator.uniform(0, 2*np.pi)
