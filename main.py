@@ -8,9 +8,9 @@ import numpy as np
 
 
 if __name__ == '__main__':
-    cfg = RadarConfig(power=6500)
+    cfg = RadarConfig()
 
-    ownship = ownShip(positionxyz=np.array([0,0,9000]), velocityxyz=np.array([0,200,0]))
+    ownship = ownShip(positionxyz=np.array([0,0,1000]), velocityxyz=np.array([0,200,0]))
 
     targets = [
         createTarget('drone',  10, 0, 1000, 180, 0, 5),
